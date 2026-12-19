@@ -1,0 +1,72 @@
+:root {
+  --bg: #f6f4f0;
+  --fg: #1f1d1a;
+  --muted: #6b665e;
+  --card: #fff;
+  --line: #e3dfd7;
+  --accent: #c2410c;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #1f1d1a; --fg: #f1eee8; --muted: #a39d93; --card: #2a2724; --line: #3a3632; }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; }
+body {
+  display: flex; flex-direction: column;
+  background: var(--bg); color: var(--fg);
+  font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.bar {
+  display: flex; align-items: center; gap: .25rem;
+  padding: calc(.5rem + env(safe-area-inset-top)) .75rem .5rem;
+  border-bottom: 1px solid var(--line);
+}
+.bar h1 { flex: 1; margin: 0 .25rem; font-size: 1.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.icon-btn {
+  min-width: 44px; height: 44px; border: 0; border-radius: 8px;
+  background: none; color: inherit; font-size: 1.3rem; cursor: pointer;
+}
+.icon-btn:hover { background: var(--line); }
+
+main { flex: 1; display: flex; min-height: 0; }
+main > section { flex: 1; overflow: auto; }
+
+.status { margin: 1rem; color: var(--muted); }
+.status:empty { display: none; }
+
+.tiles {
+  list-style: none; margin: 0; padding: 1rem;
+  display: grid; gap: .75rem;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+}
+.tile {
+  display: flex; flex-direction: column; align-items: flex-start; gap: .5rem;
+  width: 100%; min-height: 110px; padding: 1rem;
+  background: var(--card); color: inherit; text-align: left;
+  border: 1px solid var(--line); border-radius: 12px; cursor: pointer; font: inherit;
+}
+.tile:hover { border-color: var(--accent); }
+.tile .icon { font-size: 1.8rem; line-height: 1; }
+.tile .name { font-weight: 600; }
+
+#viewer { display: flex; }
+#frame { flex: 1; width: 100%; border: 0; background: #fff; }
+
+.setup { max-width: 26rem; margin: 1.5rem auto; padding: 0 1rem; display: grid; gap: .75rem; }
+.setup h2 { margin: 0; }
+.setup p { margin: 0; color: var(--muted); }
+.setup label { display: grid; gap: .25rem; font-weight: 600; }
+.setup input {
+  padding: .6rem; font: inherit; color: inherit;
+  background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+}
+.row { display: flex; gap: .5rem; }
+.row button {
+  padding: .6rem 1.2rem; font: inherit; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--accent); background: var(--accent); color: #fff;
+}
+.row button.ghost { background: none; color: inherit; border-color: var(--line); }

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f1d1a">
+  <title>Artifacts</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="bar">
+    <button id="back" class="icon-btn" hidden aria-label="Back">←</button>
+    <h1 id="title">Artifacts</h1>
+    <button id="refresh" class="icon-btn" aria-label="Refresh">↻</button>
+    <button id="settings" class="icon-btn" aria-label="Settings">⚙</button>
+  </header>
+
+  <main>
+    <section id="home">
+      <p id="status" class="status"></p>
+      <ul id="tiles" class="tiles"></ul>
+    </section>
+
+    <section id="viewer" hidden>
+      <iframe id="frame" title="Artifact" sandbox="allow-scripts allow-modals allow-forms"></iframe>
+    </section>
+
+    <section id="setup" hidden>
+      <form id="setup-form" class="setup">
+        <h2>Connect your artifacts repo</h2>
+        <p>Use a fine-grained GitHub token with <b>read-only Contents</b> access to that one repo. It is stored only in this browser.</p>
+        <label>Owner <input name="owner" required autocomplete="off" autocapitalize="off"></label>
+        <label>Repo <input name="repo" required autocomplete="off" autocapitalize="off"></label>
+        <label>Branch <input name="branch" value="main" required autocomplete="off" autocapitalize="off"></label>
+        <label>Token <input name="token" type="password" required autocomplete="off"></label>
+        <div class="row">
+          <button type="submit">Save</button>
+          <button type="button" id="setup-cancel" class="ghost">Cancel</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
