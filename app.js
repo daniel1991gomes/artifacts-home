@@ -1,18 +1,20 @@
 import * as source from './source.js';
 import * as sandbox from './sandbox.js';
+import { browserStorage, folderStorage } from './storage.js';
 
 const $ = sel => document.querySelector(sel);
 const views = { home: $('#home'), viewer: $('#viewer'), setup: $('#setup') };
 const viewer = $('#viewer');
 
 let artifacts = [];
+let local = false; // served by the local server: no settings, data in the synced folder
 
 function showView(name, title = 'Artifacts') {
   for (const [key, el] of Object.entries(views)) el.hidden = key !== name;
   $('#title').textContent = title;
   $('#back').hidden = name === 'home';
   $('#refresh').hidden = name === 'setup';
-  $('#settings').hidden = name === 'setup';
+  $('#settings').hidden = name === 'setup' || local;
   if (name !== 'viewer') sandbox.close(viewer);
 }
 
@@ -102,7 +104,7 @@ function goHome() {
 }
 
 async function route() {
-  const settings = await source.getSettings();
+  const settings = local ? { kind: 'local' } : await source.getSettings();
   if (!settings) return openSetup();
   const hash = location.hash;
   if (hash === '#/settings') return openSetup();
@@ -147,5 +149,13 @@ $('#back').onclick = goHome;
 $('#refresh').onclick = () => { artifacts = []; route(); };
 window.addEventListener('popstate', route);
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+local = await source.detectLocal();
+const storage = local ? folderStorage() : browserStorage();
+sandbox.useStorage(storage);
+// A new or changed artifact (from Claude or Syncthing): refresh the home screen.
+storage.onEvent(event => {
+  if (event.type === 'artifacts' && !views.home.hidden) { artifacts = []; route(); }
+});
+
+if (!local && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 route();

@@ -1,7 +1,11 @@
 # Artifacts home
 
 A home screen for small personal HTML artifacts (checklists, trackers, little tools).
-This repo is the public app shell only; the artifacts live in a separate private repo.
+This repo holds the app only; the artifacts live elsewhere. It runs two ways:
+
+- **GitHub Pages:** reads a private GitHub repo with a read-only token; saved state stays in the browser.
+- **Local (desktop):** a small server reads an artifacts folder on disk, which Syncthing keeps in step
+  with the NAS and the phone. Saved state goes in each artifact's `data.json`, so it syncs too.
 
 ## How it works
 
@@ -19,7 +23,7 @@ This repo is the public app shell only; the artifacts live in a separate private
   store.onChange(s => render(s));    // another tab changed it
   ```
 
-- Saved state stays in this browser's IndexedDB. It is never written to either repo.
+- On Pages, saved state stays in this browser's IndexedDB and is never written to either repo.
 
 ## Files
 
@@ -29,13 +33,54 @@ This repo is the public app shell only; the artifacts live in a separate private
 | `app.js` | Routing, home screen, settings |
 | `source.js` | Reads the private repo, offline cache |
 | `sandbox.js` | Runs artifacts and serves `store` |
+| `storage.js` | Saved state: browser (Pages) or `data.json` (local) |
+| `local/` | Local server, MCP server and their tests |
 | `db.js` | IndexedDB key-value helper |
 | `sw.js`, `manifest.webmanifest` | Offline shell and install as an app |
 
-## Run locally
+## Local mode
+
+Needs Node 20 or later.
 
 ```sh
-python3 -m http.server 8000
+cd local && npm install
+node server.mjs ~/Artifacts        # then open http://localhost:8790
+```
+
+The server listens on 127.0.0.1 only. It serves the app, reads the folder, writes `data.json`
+and pushes changes (from Syncthing or Claude) to open pages, which update live. If two devices
+write the same artifact out of order, the replaced copy is kept as `data.conflict-<device>-<time>.json`.
+
+### Let Claude save artifacts (MCP)
+
+`local/mcp.mjs` is an MCP server with `list_artifacts`, `read_artifact` and `save_artifact`.
+It writes `index.html` and `manifest.json` and never touches `data.json`.
+
+Claude Code:
+
+```sh
+claude mcp add --scope user artifacts -- node /path/to/artifacts-home/local/mcp.mjs ~/Artifacts
+```
+
+Claude Desktop (`claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "artifacts": {
+      "command": "node",
+      "args": ["/path/to/artifacts-home/local/mcp.mjs", "/Users/you/Artifacts"]
+    }
+  }
+}
+```
+
+### Tests
+
+```sh
+cd local
+npm test                                         # folder, server and MCP
+cp -r ~/Artifacts /tmp/artifacts-copy && npm run test:browser -- /tmp/artifacts-copy
 ```
 
 ## Deploy

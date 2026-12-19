@@ -1,5 +1,4 @@
 // Runs an artifact in a sandboxed iframe and serves its `store` calls.
-import * as db from './db.js';
 
 // Blocks all network access from inside the artifact.
 const CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; " +
@@ -40,16 +39,19 @@ function inject(html) {
   return m ? html.replace(m[0], m[0] + head) : head + html;
 }
 
-async function deviceId() {
-  let id = await db.get('deviceId');
-  if (!id) await db.set('deviceId', (id = crypto.randomUUID().slice(0, 8)));
-  return id;
-}
-
-const dataKey = id => `data:${id}`;
-const channel = new BroadcastChannel('artifacts-home');
-
+let storage = null;
 let current = null; // { id, frame }
+
+// Called once at startup with browserStorage() or folderStorage().
+export function useStorage(backend) {
+  storage = backend;
+  // Another tab or device changed this artifact's data.
+  storage.onEvent(event => {
+    if (event.type === 'data' && current?.id === event.id) {
+      current.frame.contentWindow?.postMessage({ type: 'store:change', value: event.value }, '*');
+    }
+  });
+}
 
 window.addEventListener('message', async e => {
   if (!current || e.source !== current.frame.contentWindow) return;
@@ -59,12 +61,9 @@ window.addEventListener('message', async e => {
   const reply = msg => e.source.postMessage({ type: 'store:reply', id, ...msg }, '*');
   try {
     if (op === 'get') {
-      const rec = await db.get(dataKey(artifactId));
-      reply({ value: rec?.value ?? {} });
+      reply({ value: await storage.get(artifactId) });
     } else if (op === 'set') {
-      const clean = JSON.parse(JSON.stringify(value ?? {}));
-      await db.set(dataKey(artifactId), { value: clean, updatedAt: Date.now(), device: await deviceId() });
-      channel.postMessage({ artifactId, value: clean });
+      await storage.set(artifactId, JSON.parse(JSON.stringify(value ?? {})));
       reply({ value: true });
     } else {
       reply({ error: `Unknown store op: ${op}` });
@@ -73,13 +72,6 @@ window.addEventListener('message', async e => {
     reply({ error: String(err.message || err) });
   }
 });
-
-// Another tab changed this artifact's data.
-channel.onmessage = ({ data }) => {
-  if (current?.id === data.artifactId) {
-    current.frame.contentWindow?.postMessage({ type: 'store:change', value: data.value }, '*');
-  }
-};
 
 // A fresh iframe per artifact, so loading one never adds a browser history entry.
 export function show(container, id, html) {

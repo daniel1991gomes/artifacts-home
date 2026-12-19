@@ -1,0 +1,17 @@
+{
+  "name": "artifacts-home-local",
+  "private": true,
+  "type": "module",
+  "description": "Local server and MCP server for the artifacts home app",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.mjs",
+    "mcp": "node mcp.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:browser": "node test/e2e-browser.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  }
+}

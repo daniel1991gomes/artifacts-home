@@ -1,4 +1,6 @@
-// Reads artifact files from a private GitHub repo, with an offline cache in IndexedDB.
+// Reads artifact files, with an offline cache in IndexedDB. Two sources:
+//   { kind: 'github', owner, repo, branch, token }: a private GitHub repo (GitHub Pages version)
+//   { kind: 'local' }: the synced folder, through the local server
 import * as db from './db.js';
 
 export const getSettings = () => db.get('settings');
@@ -8,7 +10,27 @@ export class AuthError extends Error {}
 
 const TIMEOUT_MS = 8000; // slow network: fall back to the cache instead of hanging
 
-async function fetchRaw({ owner, repo, branch, token }, path) {
+// Served by the local server? Then read the folder through it, with no setup.
+export async function detectLocal() {
+  try {
+    const res = await fetch('api/config', { cache: 'no-store', signal: AbortSignal.timeout(2000) });
+    return res.ok && (await res.json()).kind === 'local';
+  } catch {
+    return false;
+  }
+}
+
+async function fetchLocal(path) {
+  const res = await fetch(`api/files/${path}`, { cache: 'no-store', signal: AbortSignal.timeout(TIMEOUT_MS) });
+  if (!res.ok) throw new Error(`The local server returned ${res.status} for ${path}`);
+  return res.text();
+}
+
+function fetchRaw(settings, path) {
+  return settings.kind === 'local' ? fetchLocal(path) : fetchGitHub(settings, path);
+}
+
+async function fetchGitHub({ owner, repo, branch, token }, path) {
   const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}` +
     `/contents/${path.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(branch)}`;
   const res = await fetch(url, {
@@ -27,7 +49,8 @@ async function fetchRaw({ owner, repo, branch, token }, path) {
 
 // Network first, cache as fallback. Returns { text, error }; error is set when the cache was used.
 export async function readFile(settings, path) {
-  const key = `file:${settings.owner}/${settings.repo}@${settings.branch}:${path}`;
+  const where = settings.kind === 'local' ? 'local' : `${settings.owner}/${settings.repo}@${settings.branch}`;
+  const key = `file:${where}:${path}`;
   try {
     const text = await fetchRaw(settings, path);
     await db.set(key, text);
