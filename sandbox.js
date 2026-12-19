@@ -81,12 +81,18 @@ channel.onmessage = ({ data }) => {
   }
 };
 
-export function show(frame, id, html) {
-  current = { id, frame };
+// A fresh iframe per artifact, so loading one never adds a browser history entry.
+export function show(container, id, html) {
+  close(container);
+  const frame = document.createElement('iframe');
+  frame.title = id;
+  frame.sandbox = 'allow-scripts allow-modals allow-forms';
   frame.srcdoc = inject(html);
+  current = { id, frame };
+  container.append(frame);
 }
 
-export function close(frame) {
+export function close(container) {
   current = null;
-  frame.srcdoc = '';
+  container.replaceChildren();
 }

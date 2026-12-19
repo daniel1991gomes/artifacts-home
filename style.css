@@ -52,9 +52,10 @@ main > section { flex: 1; overflow: auto; }
 .tile:hover { border-color: var(--accent); }
 .tile .icon { font-size: 1.8rem; line-height: 1; }
 .tile .name { font-weight: 600; }
+.tile .sub { margin-top: auto; font-size: .8rem; color: var(--muted); }
 
 #viewer { display: flex; }
-#frame { flex: 1; width: 100%; border: 0; background: #fff; }
+#viewer iframe { flex: 1; width: 100%; border: 0; background: var(--bg); color-scheme: normal; }
 
 .setup { max-width: 26rem; margin: 1.5rem auto; padding: 0 1rem; display: grid; gap: .75rem; }
 .setup h2 { margin: 0; }
@@ -64,6 +65,9 @@ main > section { flex: 1; overflow: auto; }
   padding: .6rem; font: inherit; color: inherit;
   background: var(--card); border: 1px solid var(--line); border-radius: 8px;
 }
+.setup .error { color: #dc2626; font-weight: 600; }
+.setup .error:empty { display: none; }
+.row button:disabled { opacity: .6; cursor: progress; }
 .row { display: flex; gap: .5rem; }
 .row button {
   padding: .6rem 1.2rem; font: inherit; border-radius: 8px; cursor: pointer;

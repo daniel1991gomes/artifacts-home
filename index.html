@@ -23,9 +23,7 @@
       <ul id="tiles" class="tiles"></ul>
     </section>
 
-    <section id="viewer" hidden>
-      <iframe id="frame" title="Artifact" sandbox="allow-scripts allow-modals allow-forms"></iframe>
-    </section>
+    <section id="viewer" hidden></section>
 
     <section id="setup" hidden>
       <form id="setup-form" class="setup">
@@ -35,8 +33,9 @@
         <label>Repo <input name="repo" required autocomplete="off" autocapitalize="off"></label>
         <label>Branch <input name="branch" value="main" required autocomplete="off" autocapitalize="off"></label>
         <label>Token <input name="token" type="password" required autocomplete="off"></label>
+        <p id="setup-error" class="error" role="alert"></p>
         <div class="row">
-          <button type="submit">Save</button>
+          <button type="submit" name="save">Save</button>
           <button type="button" id="setup-cancel" class="ghost">Cancel</button>
         </div>
       </form>

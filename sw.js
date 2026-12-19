@@ -1,6 +1,6 @@
 // Caches the app shell so the home screen opens offline.
 // Artifact files are cached separately in IndexedDB by source.js.
-const CACHE = 'shell-v1';
+const CACHE = 'shell-v2';
 const SHELL = [
   './', 'index.html', 'style.css', 'app.js', 'db.js', 'source.js', 'sandbox.js',
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
